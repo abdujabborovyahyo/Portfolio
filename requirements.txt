@@ -1,0 +1,20 @@
+# Core frameworks
+Django>=5.1
+fastapi>=0.115
+uvicorn[standard]>=0.30
+
+# FastAPI / Pydantic support
+pydantic>=2.9
+email-validator>=2.1
+python-multipart>=0.0.9
+
+# Configuration
+python-dotenv>=1.0
+
+# Testing
+httpx>=0.27
+
+# Database drivers
+# SQLite is built into Python and used by default for local development.
+# psycopg (v3) is used when DB_ENGINE=postgres.
+psycopg[binary]>=3.2

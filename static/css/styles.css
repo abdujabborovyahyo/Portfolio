@@ -1,0 +1,298 @@
+/*
+ * styles.css — custom design layer for the portfolio site.
+ *
+ * Tailwind (via CDN) handles the utility classes in the templates. This file
+ * adds the things utilities can't express cleanly: design tokens, dark-mode
+ * theming, keyframe animations, scroll-reveal transitions and a few
+ * "developer-friendly" flourishes (gradient text, animated aurora background,
+ * custom scrollbar, a terminal-style hero card, etc.).
+ */
+
+/* ------------------------------------------------------------------ */
+/* Design tokens                                                       */
+/* ------------------------------------------------------------------ */
+:root {
+    --brand-500: #6366f1;
+    --brand-600: #4f46e5;
+    --brand-400: #818cf8;
+    --accent-400: #8b5cf6;
+    --ring: rgba(99, 102, 241, 0.45);
+
+    color-scheme: light;
+}
+
+html.dark {
+    color-scheme: dark;
+}
+
+/* Respect users who prefer reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Base / typography                                                   */
+/* ------------------------------------------------------------------ */
+body {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+/* Give in-page anchor jumps room to clear the sticky navbar. */
+:where(section[id]) {
+    scroll-margin-top: 5rem;
+}
+
+::selection {
+    background: var(--brand-500);
+    color: #fff;
+}
+
+/* ------------------------------------------------------------------ */
+/* Custom scrollbar                                                    */
+/* ------------------------------------------------------------------ */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--brand-400) transparent;
+}
+
+*::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+    background-color: var(--brand-400);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background-color: var(--brand-500);
+}
+
+/* Scroll progress bar rendered at the very top of the viewport. */
+#scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0;
+    z-index: 60;
+    background: linear-gradient(90deg, var(--brand-500), var(--accent-400));
+    transition: width 0.05s linear;
+}
+
+/* ------------------------------------------------------------------ */
+/* Gradient text helper                                                */
+/* ------------------------------------------------------------------ */
+.text-gradient {
+    background: linear-gradient(120deg, var(--brand-400), var(--accent-400) 60%, #38bdf8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* ------------------------------------------------------------------ */
+/* Animated aurora background (hero)                                   */
+/* ------------------------------------------------------------------ */
+.aurora {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.aurora span {
+    position: absolute;
+    display: block;
+    width: 40rem;
+    height: 40rem;
+    border-radius: 9999px;
+    filter: blur(90px);
+    opacity: 0.35;
+    animation: drift 18s ease-in-out infinite;
+}
+
+.aurora span:nth-child(1) {
+    top: -10rem;
+    left: -8rem;
+    background: var(--brand-500);
+}
+
+.aurora span:nth-child(2) {
+    bottom: -12rem;
+    right: -6rem;
+    background: var(--accent-400);
+    animation-delay: -6s;
+}
+
+.aurora span:nth-child(3) {
+    top: 30%;
+    left: 40%;
+    background: #38bdf8;
+    opacity: 0.25;
+    animation-delay: -12s;
+}
+
+@keyframes drift {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(3rem, -2rem, 0) scale(1.15);
+    }
+}
+
+/* Subtle grid overlay for a "technical" feel. */
+.grid-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at center, #000 40%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 40%, transparent 75%);
+}
+
+/* ------------------------------------------------------------------ */
+/* Terminal / code card (hero)                                         */
+/* ------------------------------------------------------------------ */
+.code-card {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    backdrop-filter: blur(6px);
+}
+
+.code-card .dot {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 9999px;
+}
+
+.type-caret::after {
+    content: "▋";
+    margin-left: 2px;
+    color: var(--brand-400);
+    animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Scroll-reveal                                                       */
+/* ------------------------------------------------------------------ */
+[data-reveal] {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    will-change: opacity, transform;
+}
+
+[data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+/* Stagger children when the parent carries data-reveal-group. */
+[data-reveal-group] > * {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+[data-reveal-group].is-visible > * {
+    opacity: 1;
+    transform: none;
+}
+
+[data-reveal-group].is-visible > *:nth-child(1) { transition-delay: 0.05s; }
+[data-reveal-group].is-visible > *:nth-child(2) { transition-delay: 0.12s; }
+[data-reveal-group].is-visible > *:nth-child(3) { transition-delay: 0.19s; }
+[data-reveal-group].is-visible > *:nth-child(4) { transition-delay: 0.26s; }
+[data-reveal-group].is-visible > *:nth-child(5) { transition-delay: 0.33s; }
+[data-reveal-group].is-visible > *:nth-child(6) { transition-delay: 0.40s; }
+
+/* ------------------------------------------------------------------ */
+/* Cards & interactive bits                                            */
+/* ------------------------------------------------------------------ */
+.card-hover {
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.card-hover:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px -18px var(--ring);
+}
+
+/* Active section link indicator in the navbar. */
+.nav-link {
+    position: relative;
+}
+
+.nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    height: 2px;
+    width: 0;
+    background: linear-gradient(90deg, var(--brand-500), var(--accent-400));
+    transition: width 0.25s ease;
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+    width: 100%;
+}
+
+/* Back-to-top button. */
+#back-to-top {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 50;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+}
+
+#back-to-top.show {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+/* Gentle floating animation utility. */
+.float {
+    animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
